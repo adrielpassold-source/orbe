@@ -1,65 +1,239 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, PieChart } from "lucide-react";
+import {
+  ArrowUpRight,
+  PieChart,
+  AlertTriangle,
+  CheckCircle2,
+  Wallet,
+} from "lucide-react";
 
-import { useMonthlyFinance } from "@/hooks/useMonthlyFinance";
+import { useBudget } from "@/hooks/useBudget";
 
 function moeda(valor: number) {
-  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return valor.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
 }
 
 export default function SpendingInsights() {
-  const { carregado, despesasMes, gastosPorCategoria } = useMonthlyFinance();
-
-  if (!carregado) {
-    return <div className="h-64 animate-pulse rounded-[2rem] bg-white/70" />;
-  }
+  const categorias = useBudget();
 
   return (
-    <section className="rounded-[2rem] bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] sm:p-6">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-slate-500">Para onde foi</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">Gastos por categoria</h2>
+    <section className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
+
+      <div className="mb-6 flex items-center justify-between">
+
+        <div className="flex items-center gap-3">
+
+          <div className="rounded-2xl bg-[#234E70]/10 p-3">
+            <PieChart
+              size={22}
+              className="text-[#234E70]"
+            />
+          </div>
+
+          <div>
+
+            <p className="text-sm text-slate-500">
+              Orçamento
+            </p>
+
+            <h2 className="text-xl font-bold text-slate-900">
+              Controle por categoria
+            </h2>
+
+          </div>
+
         </div>
-        <div className="rounded-2xl bg-slate-100 p-3 text-[#234E70]">
-          <PieChart size={20} />
-        </div>
+
       </div>
 
-      {despesasMes === 0 ? (
-        <div className="rounded-2xl bg-slate-50 px-4 py-7 text-center text-sm text-slate-500">
-          Seus gastos deste mês aparecerão aqui.
-        </div>
-      ) : (
-        <div className="space-y-5">
-          {gastosPorCategoria.slice(0, 4).map((categoria) => (
-            <div key={categoria.id}>
-              <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-                <span className="truncate font-medium text-slate-700">
-                  {categoria.icone ? `${categoria.icone} ` : ""}
-                  {categoria.nome}
-                </span>
-                <span className="font-semibold tabular-nums text-slate-900">{moeda(categoria.total)}</span>
+      <div className="space-y-6">
+
+        {categorias
+          .filter((c) => c.orcamento > 0)
+          .sort(
+            (a, b) =>
+              b.percentual - a.percentual
+          )
+          .map((categoria) => {
+
+            const cor =
+              categoria.status === "critico"
+                ? "bg-rose-500"
+                : categoria.status === "atencao"
+                ? "bg-amber-500"
+                : "bg-emerald-500";
+
+            return (
+
+              <div
+                key={categoria.id}
+                className="rounded-2xl border border-slate-100 p-4"
+              >
+
+                <div className="mb-3 flex items-start justify-between">
+
+                  <div>
+
+                    <h3 className="font-semibold text-slate-800">
+                      {categoria.nome}
+                    </h3>
+
+                    <p className="text-xs text-slate-500">
+
+                      {moeda(categoria.gasto)}
+
+                      {" de "}
+
+                      {moeda(
+                        categoria.orcamento
+                      )}
+
+                    </p>
+
+                  </div>
+
+                  {categoria.status ===
+                  "normal" ? (
+                    <CheckCircle2
+                      size={20}
+                      className="text-emerald-600"
+                    />
+                  ) : (
+                    <AlertTriangle
+                      size={20}
+                      className={
+                        categoria.status ===
+                        "critico"
+                          ? "text-rose-600"
+                          : "text-amber-600"
+                      }
+                    />
+                  )}
+
+                </div>
+
+                <div className="mb-4 h-3 overflow-hidden rounded-full bg-slate-100">
+
+                  <div
+                    className={`h-full rounded-full ${cor}`}
+                    style={{
+                      width: `${Math.min(
+                        categoria.percentual,
+                        100
+                      )}%`,
+                    }}
+                  />
+
+                </div>
+
+                {!categoria.excedido ? (
+
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+
+                    <div>
+
+                      <p className="text-slate-500">
+                        Restam
+                      </p>
+
+                      <p className="font-semibold">
+                        {moeda(
+                          categoria.restante
+                        )}
+                      </p>
+
+                    </div>
+
+                    <div>
+
+                      <p className="text-slate-500">
+                        Pode gastar
+                      </p>
+
+                      <p className="font-semibold text-[#234E70]">
+                        {moeda(
+                          categoria.gastoDiarioDisponivel
+                        )}
+                        <span className="text-xs font-normal">
+                          {" "}
+                          / dia
+                        </span>
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                ) : (
+
+                  <div className="rounded-xl bg-rose-50 p-3">
+
+                    <p className="text-sm font-medium text-rose-700">
+
+                      Você ultrapassou o orçamento em
+
+                    </p>
+
+                    <p className="mt-1 text-lg font-bold text-rose-700">
+
+                      {moeda(
+                        Math.abs(
+                          categoria.restante
+                        )
+                      )}
+
+                    </p>
+
+                  </div>
+
+                )}
+
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full transition-[width] duration-500"
-                  style={{ width: `${Math.max(categoria.percentual, 4)}%`, backgroundColor: categoria.cor }}
-                />
-              </div>
-            </div>
-          ))}
+
+            );
+
+          })}
+
+      </div>
+
+      {categorias.filter(
+        (c) => c.orcamento > 0
+      ).length === 0 && (
+
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
+
+          <Wallet
+            size={42}
+            className="mx-auto mb-4 text-slate-300"
+          />
+
+          <p className="font-medium text-slate-600">
+            Nenhum orçamento configurado.
+          </p>
+
+          <p className="mt-2 text-sm text-slate-500">
+            Defina um orçamento nas categorias para começar o acompanhamento.
+          </p>
+
         </div>
+
       )}
 
       <Link
-        href="/relatorios"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#234E70] transition hover:opacity-70"
+        href="/configuracoes/categorias"
+        className="mt-8 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#234E70] transition hover:bg-slate-100"
       >
-        Ver análise completa <ArrowUpRight size={16} />
+        Configurar orçamentos
+
+        <ArrowUpRight size={16} />
+
       </Link>
+
     </section>
   );
 }

@@ -40,6 +40,13 @@ export default function TransactionFormCategory({
     categoria?.ativo ?? true
   );
 
+  const [orcamento, setOrcamento] =
+    useState(
+      categoria?.orcamento
+        ? String(categoria.orcamento)
+        : ""
+    );
+
   async function salvar() {
     if (!nome.trim()) {
       alert("Informe o nome.");
@@ -64,6 +71,11 @@ export default function TransactionFormCategory({
       ordem:
         categoria?.ordem ??
         categorias.length + 1,
+
+      orcamento:
+        Number(
+          orcamento.replace(",", ".")
+        ) || 0,
     };
 
     if (categoria) {
@@ -151,6 +163,29 @@ export default function TransactionFormCategory({
               }
               className="h-14 w-full rounded-2xl border bg-white px-4"
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium">
+              Orçamento mensal
+            </label>
+
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={orcamento}
+              onChange={(e) =>
+                setOrcamento(e.target.value)
+              }
+              placeholder="0,00"
+              className="h-14 w-full rounded-2xl border bg-white px-4"
+            />
+
+            <p className="mt-2 text-xs text-slate-500">
+              Informe quanto pretende gastar por mês nesta categoria.
+              Deixe em branco para não definir um orçamento.
+            </p>
           </div>
 
           <label className="flex items-center gap-3">

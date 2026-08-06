@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 
+import { MonthProvider } from "@/context/MonthContext";
 import { FinanceProvider } from "@/context/FinanceContext";
 import { CategoryProvider } from "@/context/CategoryContext";
 import { PaymentProvider } from "@/context/PaymentContext";
@@ -45,19 +46,21 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className={geist.className}>
-        <FinanceProvider>
-          <CategoryProvider>
-            <PaymentProvider>
-              <AccountProvider>
-                <div className="min-h-screen bg-[#F4F6F8] pb-28 text-slate-900">
-                  {children}
-                </div>
+        <MonthProvider>
+          <FinanceProvider>
+            <CategoryProvider>
+              <PaymentProvider>
+                <AccountProvider>
+                  <div className="min-h-screen bg-[#F4F6F8] pb-28 text-slate-900">
+                    {children}
+                  </div>
 
-                <BottomNavigation />
-              </AccountProvider>
-            </PaymentProvider>
-          </CategoryProvider>
-        </FinanceProvider>
+                  <BottomNavigation />
+                </AccountProvider>
+              </PaymentProvider>
+            </CategoryProvider>
+          </FinanceProvider>
+        </MonthProvider>
       </body>
     </html>
   );

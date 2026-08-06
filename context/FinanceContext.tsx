@@ -16,35 +16,68 @@ type FinanceContextType = {
   carregado: boolean;
   atualizando: boolean;
   erro: string | null;
+
   lancamentos: Lancamento[];
+
   atualizar: () => Promise<void>;
+
   saldo: number;
+
   receitas: number;
   despesas: number;
+
+  receitasMes: number;
+  despesasMes: number;
+  saldoMes: number;
+
+  ultimosLancamentos: Lancamento[];
 };
 
-const FinanceContext = createContext<FinanceContextType | null>(null);
+const FinanceContext =
+  createContext<FinanceContextType | null>(null);
 
-function listaSegura(dados: unknown): Lancamento[] {
-  return Array.isArray(dados) ? (dados as Lancamento[]) : [];
+function listaSegura(
+  dados: unknown
+): Lancamento[] {
+  return Array.isArray(dados)
+    ? (dados as Lancamento[])
+    : [];
 }
 
-export function FinanceProvider({ children }: { children: React.ReactNode }) {
-  const [carregado, setCarregado] = useState(false);
-  const [atualizando, setAtualizando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-  const [lancamentos, setLancamentos] = useState<Lancamento[]>([]);
+export function FinanceProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [carregado, setCarregado] =
+    useState(false);
+
+  const [atualizando, setAtualizando] =
+    useState(false);
+
+  const [erro, setErro] =
+    useState<string | null>(null);
+
+  const [lancamentos, setLancamentos] =
+    useState<Lancamento[]>([]);
 
   const atualizar = useCallback(async () => {
     setAtualizando(true);
     setErro(null);
 
     try {
-      const lista = await FinanceRepository.listar();
-      setLancamentos(listaSegura(lista));
+      const lista =
+        await FinanceRepository.listar();
+
+      setLancamentos(
+        listaSegura(lista)
+      );
     } catch (error) {
       console.error(error);
-      setErro("Não foi possível atualizar seus lançamentos agora.");
+
+      setErro(
+        "Não foi possível atualizar seus lançamentos."
+      );
     } finally {
       setCarregado(true);
       setAtualizando(false);
@@ -56,13 +89,26 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
     async function carregarInicial() {
       try {
-        const lista = await FinanceRepository.listar();
-        if (ativo) setLancamentos(listaSegura(lista));
+        const lista =
+          await FinanceRepository.listar();
+
+        if (ativo) {
+          setLancamentos(
+            listaSegura(lista)
+          );
+        }
       } catch (error) {
         console.error(error);
-        if (ativo) setErro("Não foi possível carregar seus lançamentos.");
+
+        if (ativo) {
+          setErro(
+            "Não foi possível carregar seus lançamentos."
+          );
+        }
       } finally {
-        if (ativo) setCarregado(true);
+        if (ativo) {
+          setCarregado(true);
+        }
       }
     }
 
@@ -76,41 +122,160 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const receitas = useMemo(
     () =>
       lancamentos
-        .filter((lancamento) => lancamento.categoriaId === "receitas")
-        .reduce((total, lancamento) => total + Number(lancamento.valor || 0), 0),
+        .filter(
+          (l) =>
+            l.categoriaId ===
+            "receitas"
+        )
+        .reduce(
+          (t, l) =>
+            t + Number(l.valor || 0),
+          0
+        ),
     [lancamentos]
   );
 
   const despesas = useMemo(
     () =>
       lancamentos
-        .filter((lancamento) => lancamento.categoriaId !== "receitas")
-        .reduce((total, lancamento) => total + Number(lancamento.valor || 0), 0),
+        .filter(
+          (l) =>
+            l.categoriaId !==
+            "receitas"
+        )
+        .reduce(
+          (t, l) =>
+            t + Number(l.valor || 0),
+          0
+        ),
     [lancamentos]
   );
+
+  const hoje = new Date();
+
+  const lancamentosMes = useMemo(
+    () =>
+      lancamentos.filter((l) => {
+        const data = new Date(l.data);
+
+        return (
+          data.getMonth() ===
+            hoje.getMonth() &&
+          data.getFullYear() ===
+            hoje.getFullYear()
+        );
+      }),
+    [lancamentos]
+  );
+
+  const receitasMes = useMemo(
+    () =>
+      lancamentosMes
+        .filter(
+          (l) =>
+            l.categoriaId ===
+            "receitas"
+        )
+        .reduce(
+          (t, l) =>
+            t + Number(l.valor),
+          0
+        ),
+    [lancamentosMes]
+  );
+
+  const despesasMes = useMemo(
+    () =>
+      lancamentosMes
+        .filter(
+          (l) =>
+            l.categoriaId !==
+            "receitas"
+        )
+        .reduce(
+          (t, l) =>
+            t + Number(l.valor),
+          0
+        ),
+    [lancamentosMes]
+  );
+
+  const ultimosLancamentos =
+    useMemo(
+      () =>
+        [...lancamentos]
+          .sort(
+            (a, b) =>
+              new Date(
+                b.data
+              ).getTime() -
+              new Date(
+                a.data
+              ).getTime()
+          )
+          .slice(0, 5),
+      [lancamentos]
+    );
 
   const value = useMemo(
     () => ({
       carregado,
       atualizando,
       erro,
+
       lancamentos,
+
       atualizar,
-      saldo: receitas - despesas,
+
+      saldo:
+        receitas - despesas,
+
       receitas,
       despesas,
+
+      receitasMes,
+      despesasMes,
+
+      saldoMes:
+        receitasMes -
+        despesasMes,
+
+      ultimosLancamentos,
     }),
-    [atualizando, atualizar, carregado, despesas, erro, lancamentos, receitas]
+    [
+      carregado,
+      atualizando,
+      erro,
+      lancamentos,
+      atualizar,
+
+      receitas,
+      despesas,
+
+      receitasMes,
+      despesasMes,
+
+      ultimosLancamentos,
+    ]
   );
 
-  return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
+  return (
+    <FinanceContext.Provider
+      value={value}
+    >
+      {children}
+    </FinanceContext.Provider>
+  );
 }
 
 export function useFinance() {
-  const context = useContext(FinanceContext);
+  const context =
+    useContext(FinanceContext);
 
   if (!context) {
-    throw new Error("useFinance deve ser usado dentro de FinanceProvider.");
+    throw new Error(
+      "useFinance deve ser usado dentro de FinanceProvider."
+    );
   }
 
   return context;
