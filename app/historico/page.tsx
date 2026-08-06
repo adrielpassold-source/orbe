@@ -130,14 +130,60 @@ export default function Historico() {
             Nenhum lançamento encontrado.
           </div>
         ) : (
-          <div className="space-y-4">
-            {filtrados.map((l) => (
-              <TransactionCard
-                key={l.id}
-                lancamento={l}
-              />
-            ))}
-          </div>
+          <div className="space-y-8">
+
+  {Object.entries(
+
+    filtrados.reduce((grupos, lancamento) => {
+
+      const data = new Date(lancamento.data);
+
+      const chave = data.toLocaleDateString(
+        "pt-BR",
+        {
+          month: "long",
+          year: "numeric",
+        }
+      );
+
+      if (!grupos[chave]) {
+        grupos[chave] = [];
+      }
+
+      grupos[chave].push(lancamento);
+
+      return grupos;
+
+    }, {} as Record<string, typeof filtrados>)
+
+  ).map(([mes, itens]) => (
+
+    <div key={mes}>
+
+      <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-500">
+
+        {mes}
+
+      </h2>
+
+      <div className="space-y-4">
+
+        {itens.map((l) => (
+
+          <TransactionCard
+            key={l.id}
+            lancamento={l}
+          />
+
+        ))}
+
+      </div>
+
+    </div>
+
+  ))}
+
+</div>
         )}
 
         <FilterSheet
