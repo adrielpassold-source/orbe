@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 
@@ -31,7 +31,9 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
+};
 
+export const viewport: Viewport = {
   themeColor: "#234E70",
 };
 
@@ -50,6 +52,7 @@ export default function RootLayout({
                 <div className="min-h-screen bg-[#F4F6F8] pb-28 text-slate-900">
                   {children}
                 </div>
+
                 <BottomNavigation />
               </AccountProvider>
             </PaymentProvider>
