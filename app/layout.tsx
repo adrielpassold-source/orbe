@@ -15,7 +15,24 @@ const geist = Geist({
 
 export const metadata: Metadata = {
   title: "Orbe",
-  description: "Seu espaço financeiro, claro e sob controle.",
+  description: "Seu universo financeiro.",
+
+  applicationName: "Orbe",
+
+  manifest: "/manifest.json",
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Orbe",
+  },
+
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+
+  themeColor: "#234E70",
 };
 
 export default function RootLayout({

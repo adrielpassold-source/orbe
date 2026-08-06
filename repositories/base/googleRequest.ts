@@ -4,9 +4,6 @@ export async function googleRequest<T>(
   action: string,
   body: Record<string, unknown> = {}
 ): Promise<T> {
-
-  console.log("ACTION:", action);
-
   const response = await fetch(GOOGLE_CONFIG.url, {
     method: "POST",
     cache: "no-store",
@@ -21,8 +18,6 @@ export async function googleRequest<T>(
 
   const text = await response.text();
 
-  console.log("RESPOSTA:", text);
-
   const json = JSON.parse(text);
 
   if (
@@ -30,7 +25,6 @@ export async function googleRequest<T>(
     !Array.isArray(json) &&
     json.erro
   ) {
-    console.error("AÇÃO QUE FALHOU:", action);
     throw new Error(json.mensagem);
   }
 
