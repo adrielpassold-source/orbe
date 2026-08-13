@@ -30,6 +30,15 @@ const MonthContext =
 const STORAGE_KEY =
   "orbe-mes-selecionado";
 
+function inicioDoMes(data: Date) {
+  return new Date(
+    data.getFullYear(),
+    data.getMonth(),
+    1,
+    12
+  );
+}
+
 export function MonthProvider({
   children,
 }: {
@@ -42,7 +51,7 @@ export function MonthProvider({
       if (
         typeof window === "undefined"
       ) {
-        return new Date();
+        return inicioDoMes(new Date());
       }
 
       const salvo =
@@ -51,10 +60,14 @@ export function MonthProvider({
         );
 
       if (!salvo) {
-        return new Date();
+        return inicioDoMes(new Date());
       }
 
-      return new Date(salvo);
+      const mesSalvo = new Date(salvo);
+
+      return Number.isNaN(mesSalvo.getTime())
+        ? inicioDoMes(new Date())
+        : inicioDoMes(mesSalvo);
 
     });
 
@@ -71,13 +84,12 @@ export function MonthProvider({
 
     setMesSelecionado((atual) => {
 
-      const novo = new Date(atual);
-
-      novo.setMonth(
-        novo.getMonth() + 1
+      return new Date(
+        atual.getFullYear(),
+        atual.getMonth() + 1,
+        1,
+        12
       );
-
-      return novo;
 
     });
 
@@ -87,13 +99,12 @@ export function MonthProvider({
 
     setMesSelecionado((atual) => {
 
-      const novo = new Date(atual);
-
-      novo.setMonth(
-        novo.getMonth() - 1
+      return new Date(
+        atual.getFullYear(),
+        atual.getMonth() - 1,
+        1,
+        12
       );
-
-      return novo;
 
     });
 
@@ -103,9 +114,7 @@ export function MonthProvider({
     mes: Date
   ) {
 
-    setMesSelecionado(
-      new Date(mes)
-    );
+    setMesSelecionado(inicioDoMes(mes));
 
   }
 

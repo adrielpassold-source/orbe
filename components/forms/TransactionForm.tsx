@@ -162,14 +162,16 @@ export default function TransactionForm({
             Selecione...
           </option>
 
-          {categorias.map((categoria) => (
+          {categorias
+            .filter((categoria) => categoria.id !== "receitas")
+            .map((categoria) => (
             <option
               key={categoria.id}
               value={categoria.id}
             >
               {categoria.nome}
             </option>
-          ))}
+            ))}
         </select>
       </div>
 

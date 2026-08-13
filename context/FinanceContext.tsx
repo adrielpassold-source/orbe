@@ -151,11 +151,11 @@ export function FinanceProvider({
     [lancamentos]
   );
 
-  const hoje = new Date();
-
   const lancamentosMes = useMemo(
-    () =>
-      lancamentos.filter((l) => {
+    () => {
+      const hoje = new Date();
+
+      return lancamentos.filter((l) => {
         const data = new Date(l.data);
 
         return (
@@ -164,7 +164,8 @@ export function FinanceProvider({
           data.getFullYear() ===
             hoje.getFullYear()
         );
-      }),
+      });
+    },
     [lancamentos]
   );
 

@@ -1,12 +1,17 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import IncomeForm from "@/components/forms/IncomeForm";
 import TransactionForm from "@/components/forms/TransactionForm";
+
+type TipoLancamento = "gasto" | "receita" | null;
 
 export default function NovoLancamento() {
   const router = useRouter();
+  const [tipo, setTipo] = useState<TipoLancamento>(null);
 
   return (
     <main className="min-h-screen bg-[#F4F6F8]">
@@ -30,7 +35,49 @@ export default function NovoLancamento() {
           </div>
         </div>
 
-        <TransactionForm />
+        {!tipo ? (
+          <section className="space-y-4">
+            <p className="text-sm font-medium text-slate-600">
+              O que você quer registrar?
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setTipo("gasto")}
+              className="flex w-full items-center gap-4 rounded-3xl border border-slate-100 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <span className="rounded-2xl bg-rose-50 p-3 text-rose-600">
+                <ArrowUpRight size={24} />
+              </span>
+              <span>
+                <span className="block text-lg font-semibold text-slate-800">Gasto</span>
+                <span className="mt-1 block text-sm text-slate-500">
+                  Registre uma despesa com categoria e subcategoria.
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTipo("receita")}
+              className="flex w-full items-center gap-4 rounded-3xl border border-slate-100 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <span className="rounded-2xl bg-emerald-50 p-3 text-emerald-600">
+                <ArrowDownLeft size={24} />
+              </span>
+              <span>
+                <span className="block text-lg font-semibold text-slate-800">Receita recebida</span>
+                <span className="mt-1 block text-sm text-slate-500">
+                  Informe apenas o valor e, se quiser, uma descrição.
+                </span>
+              </span>
+            </button>
+          </section>
+        ) : tipo === "gasto" ? (
+          <TransactionForm />
+        ) : (
+          <IncomeForm onCancel={() => setTipo(null)} />
+        )}
       </div>
     </main>
   );
