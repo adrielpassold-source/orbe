@@ -8,6 +8,7 @@ import {
 
 import { Lancamento } from "@/types/finance";
 import { useCategory } from "@/context/CategoryContext";
+import { dataFinanceira } from "@/lib/financialDate";
 
 import TransactionMenu from "./TransactionMenu";
 
@@ -78,13 +79,18 @@ export default function TransactionCard({
                   {subcategoria.nome}
                 </>
               )}
+
+              {lancamento.parcelaNumero && lancamento.totalParcelas && (
+                <>
+                  {" • "}
+                  Parcela {lancamento.parcelaNumero}/{lancamento.totalParcelas}
+                </>
+              )}
             </p>
 
             {!compact && (
               <p className="mt-1 text-xs text-slate-400">
-                {new Date(
-                  lancamento.data
-                ).toLocaleDateString("pt-BR")}
+                {dataFinanceira(lancamento.data).toLocaleDateString("pt-BR")}
               </p>
             )}
 

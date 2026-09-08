@@ -8,17 +8,23 @@ import Button from "@/components/ui/button";
 import { useFinance } from "@/context/FinanceContext";
 import { FinanceRepository } from "@/repositories/financeRepository";
 import { Lancamento } from "@/types/finance";
+import { useMonth } from "@/context/MonthContext";
+import { dataDoLancamentoParaInput, dataInicialDoMes } from "@/lib/financialDate";
 
 type Props = {
-  onCancel: () => void;
+  onCancel?: () => void;
+  lancamento?: Lancamento;
 };
 
-export default function IncomeForm({ onCancel }: Props) {
+export default function IncomeForm({ onCancel, lancamento }: Props) {
   const router = useRouter();
   const { atualizar } = useFinance();
+  const { mesSelecionado } = useMonth();
 
-  const [valor, setValor] = useState("");
-  const [descricao, setDescricao] = useState("");
+  const [valor, setValor] = useState(lancamento ? String(lancamento.valor) : "");
+  const [descricao, setDescricao] = useState(lancamento?.descricao ?? "");
+  const [observacao, setObservacao] = useState(lancamento?.observacao ?? "");
+  const [data, setData] = useState(() => lancamento ? dataDoLancamentoParaInput(lancamento.data) : dataInicialDoMes(mesSelecionado));
   const [salvando, setSalvando] = useState(false);
 
   async function salvar() {
@@ -29,21 +35,32 @@ export default function IncomeForm({ onCancel }: Props) {
       return;
     }
 
+    if (!data) {
+      alert("Informe uma data.");
+      return;
+    }
+
     setSalvando(true);
 
     try {
+
       const dados: Lancamento = {
-        id: uuid(),
+        id: lancamento?.id ?? uuid(),
         categoriaId: "receitas",
-        subcategoriaId: "",
-        contaId: "",
-        pagamentoId: "",
+        subcategoriaId: lancamento?.subcategoriaId ?? "",
+        contaId: lancamento?.contaId ?? "",
+        pagamentoId: lancamento?.pagamentoId ?? "",
         descricao: descricao.trim(),
+        observacao: observacao.trim() || undefined,
         valor: valorNumerico,
-        data: new Date().toISOString(),
+        data,
       };
 
-      await FinanceRepository.salvar(dados);
+      if (lancamento) {
+        await FinanceRepository.atualizar(lancamento.id, dados);
+      } else {
+        await FinanceRepository.salvar(dados);
+      }
       await atualizar();
       router.push("/");
     } catch (error) {
@@ -75,6 +92,11 @@ export default function IncomeForm({ onCancel }: Props) {
       </div>
 
       <div>
+        <label className="mb-2 block text-sm font-medium" htmlFor="data">Data</label>
+        <input id="data" type="date" value={data} onChange={(e) => setData(e.target.value)} className="h-14 w-full rounded-2xl border bg-white px-4" />
+      </div>
+
+      <div>
         <label className="mb-2 block text-sm font-medium" htmlFor="descricao">
           Descrição <span className="text-slate-400">(opcional)</span>
         </label>
@@ -87,10 +109,15 @@ export default function IncomeForm({ onCancel }: Props) {
         />
       </div>
 
+      <div>
+        <label className="mb-2 block text-sm font-medium" htmlFor="observacao">Observação <span className="text-slate-400">(opcional)</span></label>
+        <textarea id="observacao" rows={3} value={observacao} onChange={(e) => setObservacao(e.target.value)} className="w-full resize-none rounded-2xl border bg-white p-4" />
+      </div>
+
       <div className="flex gap-4 pt-4">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => onCancel ? onCancel() : router.back()}
           disabled={salvando}
           className="h-14 flex-1 rounded-2xl border bg-white disabled:opacity-50"
         >
@@ -98,7 +125,7 @@ export default function IncomeForm({ onCancel }: Props) {
         </button>
 
         <Button className="h-14 flex-1" onClick={salvar} disabled={salvando}>
-          {salvando ? "Salvando..." : "Salvar receita"}
+          {salvando ? "Salvando..." : lancamento ? "Salvar alterações" : "Salvar receita"}
         </Button>
       </div>
     </div>

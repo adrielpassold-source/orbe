@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import TransactionForm from "@/components/forms/TransactionForm";
+import IncomeForm from "@/components/forms/IncomeForm";
 import { FinanceRepository } from "@/repositories/financeRepository";
 import { Lancamento } from "@/types/finance";
 
@@ -72,7 +73,11 @@ export default function EditarLancamento() {
           </div>
         </div>
 
-        <TransactionForm lancamento={lancamento} />
+        {lancamento.categoriaId === "receitas" ? (
+          <IncomeForm lancamento={lancamento} />
+        ) : (
+          <TransactionForm lancamento={lancamento} />
+        )}
       </div>
     </main>
   );
